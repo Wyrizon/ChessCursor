@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChessCursor</title>
+    <meta name="description" content="ChessCursor - Advanced chess position analysis tool by Stars Softworks.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9823;</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-icon">
+                <img src="https://chessboardjs.com/img/chesspieces/wikipedia/wN.png" alt="Chess Piece">
+            </div>
+            <h1 class="splash-title">Chess<span class="splash-accent">Cursor</span></h1>
+            <p class="splash-subtitle">made by <strong>Stars Softworks</strong></p>
+        </div>
+    </div>
+
+    <div id="app">
+        <header class="topbar">
+            <div class="topbar-left">
+                <span class="brand-icon">&#9823;</span>
+                <span class="brand-name">Chess<span class="brand-accent">Cursor</span></span>
+            </div>
+            <div class="topbar-right">
+                
+            </div>
+        </header>
+
+        <main class="workspace">
+            
+            <section class="board-col">
+                <div class="board-frame">
+                    <div id="eval-bar" class="eval-bar">
+                        <div id="eval-white" class="eval-white"></div>
+                        <span id="eval-label" class="eval-label">0.0</span>
+                    </div>
+                    <div class="board-wrap">
+                        <div id="board" class="the-board"></div>
+                        <svg id="overlay-svg" class="overlay-svg"></svg>
+                    </div>
+                </div>
+                <div class="board-btns">
+                    <button id="flip-btn" class="tb">Flip</button>
+                    <button id="undo-btn" class="tb">Undo</button>
+                    <button id="reset-btn" class="tb">Reset</button>
+                    <button id="analyze-btn" class="tb tb-go">Analyze</button>
+                </div>
+            </section>
+
+            
+            <aside class="side-col">
+                
+                <div class="card" id="fen-card">
+                    <div class="card-head">Position</div>
+                    <div class="fen-row">
+                        <input type="text" id="fen-input" class="fen-input" placeholder="FEN string..." spellcheck="false">
+                        <button id="load-fen" class="tb-s">Load</button>
+                        <button id="copy-fen" class="tb-s">Copy</button>
+                    </div>
+                </div>
+
+                
+                <div class="card" id="profiler-card">
+                    <div class="card-head" style="display:flex;justify-content:space-between">Opponent Profiler <span id="fairness-badge" class="badge">N/A</span></div>
+                    <div class="prof-row" style="display:flex;justify-content:space-between;margin-bottom:6px">
+                        <span class="prof-label" style="font-size:.75rem;color:var(--t2)">Avg Move Time</span>
+                        <span id="prof-time" class="mono" style="font-size:.8rem;color:var(--t1)">--s</span>
+                    </div>
+                    <div class="prof-row" style="display:flex;justify-content:space-between">
+                        <span class="prof-label" style="font-size:.75rem;color:var(--t2)">Avg CP Loss</span>
+                        <span id="prof-acpl" class="mono" style="font-size:.8rem;color:var(--t1)">--</span>
+                    </div>
+                    
+                    <div class="setting-group" style="margin-top:14px; margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
+                        <label class="set-label" style="font-size:0.65rem; margin-bottom:0">Counter Style</label>
+                        <span id="counter-style-badge" class="badge">Detecting...</span>
+                    </div>
+                </div>
+
+                
+                <div class="card" id="results-card">
+                    <div class="card-head">Analysis</div>
+                    <div id="results-empty" class="empty-state">Press Analyze to evaluate</div>
+                    <div id="results" class="results hidden">
+                        <div class="res-row">
+                            <span class="res-key">Turn</span>
+                            <span id="res-turn" class="res-turn-text">--</span>
+                        </div>
+                        <div class="res-row">
+                            <span class="res-key">Eval</span>
+                            <div class="res-eval-wrap">
+                                <span id="res-eval" class="res-eval">0.0</span>
+                                <div class="hbar"><div id="hbar-fill" class="hbar-fill"></div></div>
+                            </div>
+                        </div>
+                        <div class="res-row">
+                            <span class="res-key">Best</span>
+                            <span id="res-move" class="res-move">--</span>
+                        </div>
+                        <div class="res-row res-row-exp">
+                            <span class="res-key">Why</span>
+                            <p id="res-explain" class="res-explain">--</p>
+                        </div>
+                        <div class="res-row">
+                            <span class="res-key">Depth</span>
+                            <span id="res-depth" class="mono">0 / 18</span>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card" id="lines-card">
+                    <button id="toggle-lines" class="card-toggle">
+                        <span id="lines-arrow" class="arrow-r">&#9654;</span> Engine Lines
+                    </button>
+                    <div id="lines-wrap" class="lines-wrap hidden">
+                        <div id="pv-1" class="pv-line"></div>
+                        <div id="pv-2" class="pv-line"></div>
+                        <div id="pv-3" class="pv-line"></div>
+                    </div>
+                </div>
+
+                
+                <div class="card" id="settings-card">
+                    <div class="card-head">Settings</div>
+
+                    <div class="setting-group">
+                        <label class="set-label">Depth</label>
+                        <div class="slider-row">
+                            <input type="range" id="depth-range" class="range" min="10" max="25" value="18">
+                            <span id="depth-num" class="mono set-val">18</span>
+                        </div>
+                        <label class="ck-label auto-d-label" style="margin-top:8px"><input type="checkbox" id="auto-depth" checked><span class="ck-box"></span> Auto Depth (Smart Time)</label>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="set-label">Board Theme</label>
+                        <div class="theme-chips" id="board-themes">
+                            <button class="chip active" data-theme="classic">Classic</button>
+                            <button class="chip" data-theme="blue">Blue</button>
+                            <button class="chip" data-theme="green">Green</button>
+                            <button class="chip" data-theme="gray">Gray</button>
+                            <button class="chip" data-theme="wood">Wood</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="set-label">UI Theme</label>
+                        <div class="theme-chips" id="ui-themes">
+                            <button class="chip active" data-ui="dark">Dark</button>
+                            <button class="chip" data-ui="midnight">Midnight</button>
+                            <button class="chip" data-ui="emerald">Emerald</button>
+                            <button class="chip" data-ui="crimson">Crimson</button>
+                            <button class="chip" data-ui="ocean">Ocean</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="set-label">Visualization</label>
+                        <div class="viz-toggles">
+                            <label class="ck-label"><input type="radio" name="viz-mode" value="arrow" id="viz-arrow" checked><span class="ck-box"></span> Arrows</label>
+                            <label class="ck-label"><input type="radio" name="viz-mode" value="box" id="viz-box"><span class="ck-box"></span> Boxes</label>
+                            <label class="ck-label"><input type="radio" name="viz-mode" value="circle" id="viz-circle"><span class="ck-box"></span> Circles</label>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="ck-label">
+                            <input type="checkbox" id="auto-analyze">
+                            <span class="ck-box"></span> Auto-analyze after move
+                        </label>
+                    </div>
+                </div>
+
+                
+                <div class="card" id="history-card">
+                    <div class="card-head">Moves</div>
+                    <div id="move-history" class="move-list mono">
+                        <span class="muted">No moves yet</span>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <footer class="app-footer">
+            <span>ChessCursor</span> &middot; made by <strong>Stars Softworks</strong>
+        </footer>
+    </div>
+
+    
+    <div id="promo-modal" class="modal hidden">
+        <div class="modal-bg"></div>
+        <div class="modal-box">
+            <h3>Promote to</h3>
+            <div id="promo-picks" class="promo-picks"></div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
